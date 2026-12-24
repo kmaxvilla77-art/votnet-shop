@@ -1,15 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isAdmin } from '@/lib/auth';
-import { CONNECT_ERROR, getSupabase } from '@/lib/supabase';
+import { CONNECT_ERROR, connectionStatus, getSupabase } from '@/lib/supabase';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
   if (!(await isAdmin())) return NextResponse.json({ error: 'Not signed in.' }, { status: 401 });
+  const connection = await connectionStatus();
   const sb = getSupabase();
-  if (!sb) return NextResponse.json({ sales: [], configured: false });
+  if (!sb) return NextResponse.json({ sales: [], configured: false, connected: false, connection, error: connection.error });
   const { data, error } = await sb.from('sales').select('*').order('sale_date', { ascending: false }).limit(1000);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ sales: data || [], configured: true });
+  if (error) return NextResponse.json({ sales: [], configured: true, connected: false, connection, error: error.message });
+  return NextResponse.json({ sales: data || [], configured: true, connected: true, connection });
 }
 
 export async function POST(req: NextRequest) {

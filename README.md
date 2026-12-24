@@ -134,7 +134,7 @@ In Supabase, open **Project Settings → API** and keep this page open. You will
 - **Admin says “ADMIN_PASSWORD is not set”** → add it in Vercel Environment
   Variables, then redeploy. Env var changes only apply to new deployments.
 - **Admin says “Supabase is not connected”** → check
-  `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in Vercel, then redeploy.
+  `NEXT_PUBLIC_SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (or the integration-synced aliases `SUPABASE_URL` + `SUPABASE_SECRET_KEY`) in Vercel, then redeploy. The admin panel shows a live Database connected / not connected status with the exact reason.
 - **Image upload fails** → confirm the Storage bucket is named exactly
   `product-images` and is Public (Step 3).
 - **Shop shows starter products but your edits don't appear** → the Supabase keys

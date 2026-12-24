@@ -15,6 +15,10 @@ export type Product = {
   visible: boolean;
   sort_order?: number;
   color?: string;
+  cover?: string | null;  // pastel cover background
+  book?: string | null;   // mockup book colour
+  ink?: string | null;    // mockup text colour
+  art?: string | null;    // 'book' | 'phone' | 'stack' | 'checklist'
 };
 
 export type Sale = {

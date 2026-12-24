@@ -1,7 +1,13 @@
 import { NextResponse } from 'next/server';
 import { adminConfigured, isAdmin } from '@/lib/auth';
-import { supabaseConfigured } from '@/lib/supabase';
+import { connectionStatus, supabaseConfigured } from '@/lib/supabase';
 export const dynamic = 'force-dynamic';
 export async function GET() {
-  return NextResponse.json({ configured: adminConfigured(), authed: await isAdmin(), supabase: supabaseConfigured() });
+  const authed = await isAdmin();
+  return NextResponse.json({
+    configured: adminConfigured(),
+    authed,
+    supabase: supabaseConfigured(),
+    connection: authed ? await connectionStatus() : null,
+  });
 }

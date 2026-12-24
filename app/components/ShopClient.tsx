@@ -4,20 +4,94 @@ import type { Product } from '@/lib/types';
 import { money } from '@/lib/types';
 
 const TUTORIALS = [
-  { title: 'Use your planner on your phone', body: 'Download the PDF from Selar after payment, open it in your phone PDF app, and add it to your home screen or favourites. Print only the pages you want to write on.' },
-  { title: 'Print your planner at home', body: 'Open the PDF, choose Actual size (100%), and print single-sided for writing space. A4 and US Letter both work.' },
-  { title: 'Start a 30-day glow routine', body: 'Pick one morning step and one night step for week one. Add a new step each week instead of changing everything at once — consistency beats intensity.' },
-  { title: 'Build your first capsule wardrobe', body: 'Start with colours you already wear, choose 10 core pieces that mix together, then add 3 statement pieces. Photograph outfits that work.' },
+  { title: 'Use your planner on your phone', mins: '2 min', body: 'Your PDF works beautifully on your phone — no printing needed.', steps: ['Download the PDF from Selar after payment.', 'Open it in your phone PDF app (Files, Drive or Adobe Acrobat).', 'Add it to favourites or your home screen for one-tap access.', 'Use the app\'s pen/highlight tools to tick off pages digitally.'] },
+  { title: 'Print your planner at home', mins: '3 min', body: 'Prefer paper? Print only the pages you will write on.', steps: ['Open the PDF and choose Actual size (100%).', 'Print single-sided for writing space — A4 and US Letter both work.', 'Use slightly thicker paper (90–100gsm) so pens do not bleed through.', 'Hole-punch and file in a binder, or clip the week to your fridge.'] },
+  { title: 'Start a 30-day glow routine', mins: '4 min', body: 'Consistency beats intensity — build the habit first.', steps: ['Week 1: pick one morning step and one night step only.', 'Tick them off daily in your planner, even imperfect days.', 'Add one new step each week instead of changing everything at once.', 'Compare your week-one and week-four check-in notes and photos.'] },
+  { title: 'Build your first capsule wardrobe', mins: '5 min', body: 'Fewer pieces, more outfits, zero morning stress.', steps: ['Start with colours you already wear most.', 'Choose 10 core pieces that all mix together.', 'Add 3 statement pieces for personality.', 'Photograph outfits that work and save them as your formula bank.'] },
+  { title: 'Plan a week of meals in 15 minutes', mins: '3 min', body: 'One calm page beats seven daily decisions.', steps: ['Check what is already in your fridge and cupboards.', 'Pick 3 dinners you can cook on repeat this week.', 'Write the grocery list straight from those meals.', 'Leave one flex night for leftovers or eating out.'] },
+  { title: 'Sell with WhatsApp without spamming', mins: '4 min', body: 'For business owners using the WhatsApp Sales Pack.', steps: ['Post one Status from the 30-day calendar every morning.', 'Reply to every Status viewer with the matching copy-paste message.', 'Follow up once after 24 hours — then let it rest.', 'Track replies weekly and repeat what gets answers.'] },
 ];
 const POSTS = [
-  { title: 'A calmer week starts with one page', body: 'You do not need a perfect system. Plan meals, mornings and top priorities on one page, then let the rest of the week follow that page.' },
-  { title: 'Why bundles save you money and time', body: 'A bundle puts matching planners together at one price, one checkout and one download — no hunting through separate files.' },
-  { title: 'Small routines, visible glow', body: 'Skin, sleep, water and movement compound. Track just those four for 30 days and compare your week-one and week-four notes.' },
+  { title: 'A calmer week starts with one page', mins: '3 min read', body: 'You do not need a perfect system. Plan meals, mornings and your top three priorities on one page, then let the rest of the week follow that page. When everything lives in one place, your brain stops rehearsing it at 2am. Start tonight: write tomorrow\'s top three, one meal you will cook, and one small thing just for you. That single page is the whole system — repeat it weekly and watch the calm compound.' },
+  { title: 'Why bundles save you money and time', mins: '2 min read', body: 'A bundle puts matching planners together at one price, one checkout and one download — no hunting through separate files or paying full price five times. The Fresh Start Lifestyle Bundle pairs glow, meals, goals, mornings and style so each planner reinforces the others: your morning journal sets the day your meal plan feeds and your goals page steers. One decision, a whole system.' },
+  { title: 'Small routines, visible glow', mins: '4 min read', body: 'Skin, sleep, water and movement compound quietly. Track just those four for 30 days — a tick per day, nothing fancy — and compare your week-one and week-four notes. Most people are shocked less by the mirror than by the energy: fewer afternoon crashes, calmer skin, better sleep. The secret was never a miracle product; it was seeing the pattern and keeping the streak kind, not perfect.' },
+  { title: 'Your wardrobe already has 30 outfits', mins: '3 min read', body: 'Most closets hide outfits their owners have never worn. Pick five bottoms and six tops that share a colour story and you already own thirty combinations — before accessories. Photograph each pairing once, save the winners, and getting dressed becomes choosing from a menu instead of solving a puzzle. A capsule guide simply makes that menu on purpose.' },
 ];
 
 /* Storefront pills, matching the app design. Any extra category an admin
    adds products under is appended so those products stay reachable. */
 const SHOP_CATEGORIES = ['Beauty', 'Style', 'Wellness', 'Business', 'AI Tools'];
+
+const ART_FALLBACK: Record<string, { art: string; book: string; ink: string; cover: string }> = {
+  '30-Day Glow Routine Planner': { art: 'book', book: '#e75480', ink: '#ffffff', cover: '#ffd6e0' },
+  'The Capsule Wardrobe Starter Guide': { art: 'book', book: '#5b4bc4', ink: '#ffffff', cover: '#d9d4ff' },
+  'The Fresh Start Lifestyle Bundle': { art: 'stack', book: '#ff8a00', ink: '#171410', cover: '#ffe3a3' },
+  'Weekly Meal and Self-Care Planner': { art: 'book', book: '#2f9e5f', ink: '#ffffff', cover: '#c8f2d4' },
+  'Year of Goals Life Planner': { art: 'book', book: '#171410', ink: '#ffd84d', cover: '#ffe9a8' },
+  'Outfit Formulas Handbook': { art: 'phone', book: '#3b6fd4', ink: '#ffffff', cover: '#c3d4ff' },
+  'Hair Care by Hair Type': { art: 'book', book: '#c2185b', ink: '#ffffff', cover: '#ffc7d9' },
+  'Personal Color and Style Guide': { art: 'phone', book: '#7b1fa2', ink: '#ffffff', cover: '#f3e2ff' },
+  'Skincare Routine Builder': { art: 'book', book: '#ef6c00', ink: '#ffffff', cover: '#ffe0d1' },
+  'Morning Reset Journal': { art: 'book', book: '#1b7a43', ink: '#ffffff', cover: '#d8f3dc' },
+  'WhatsApp Sales Pack for Nigerian Businesses': { art: 'checklist', book: '#128c4a', ink: '#ffffff', cover: '#c8f2d4' },
+  'Content Calendar for Small Businesses': { art: 'checklist', book: '#171410', ink: '#ffd84d', cover: '#ffe3a3' },
+};
+const CAT_ART: Record<string, { art: string; book: string; ink: string }> = {
+  Beauty: { art: 'book', book: '#e75480', ink: '#ffffff' },
+  Style: { art: 'phone', book: '#5b4bc4', ink: '#ffffff' },
+  Wellness: { art: 'book', book: '#1b7a43', ink: '#ffffff' },
+  Business: { art: 'checklist', book: '#128c4a', ink: '#ffffff' },
+  'AI Tools': { art: 'phone', book: '#171410', ink: '#ffd84d' },
+};
+export function resolveArt(p: Product) {
+  const fb = ART_FALLBACK[p.title];
+  const cat = CAT_ART[p.category] || { art: 'book', book: '#171410', ink: '#ffffff' };
+  return {
+    art: p.art || fb?.art || cat.art,
+    book: p.book || fb?.book || cat.book,
+    ink: p.ink || fb?.ink || cat.ink,
+    cover: p.cover || p.color || fb?.cover || coverColor(p),
+  };
+}
+
+/** Crafted CSS product mockup: tilted book / phone+swatches / stack / checklist. */
+function CoverArt({ p, big }: { p: Product; big?: boolean }) {
+  const a = resolveArt(p);
+  if (p.image_url) return <img src={p.image_url} alt={p.title} />;
+  const short = p.title.replace(/^The /, '');
+  if (a.art === 'phone') return (
+    <span className={`mock mock-phone ${big ? 'big' : ''}`} aria-hidden="true">
+      <span className="phone" style={{ background: a.book, color: a.ink }}>
+        <span className="phone-notch" /><small>{p.category.toUpperCase()}</small><strong>{short}</strong>
+        <span className="swatches"><i style={{ background: '#ffd6e0' }} /><i style={{ background: '#ffe3a3' }} /><i style={{ background: '#c8f2d4' }} /><i style={{ background: '#c3d4ff' }} /></span>
+      </span>
+    </span>
+  );
+  if (a.art === 'stack') return (
+    <span className={`mock mock-stack ${big ? 'big' : ''}`} aria-hidden="true">
+      <span className="stack-book b3" style={{ background: '#5b4bc4' }} />
+      <span className="stack-book b2" style={{ background: '#e75480' }} />
+      <span className="stack-book b1" style={{ background: a.book, color: a.ink }}><small>{p.category.toUpperCase()}</small><strong>{short}</strong><em>5 planners · PDF</em></span>
+    </span>
+  );
+  if (a.art === 'checklist') return (
+    <span className={`mock mock-check ${big ? 'big' : ''}`} aria-hidden="true">
+      <span className="book" style={{ background: a.book, color: a.ink }}>
+        <small>{p.category.toUpperCase()}</small><strong>{short}</strong>
+        <span className="checks"><i>✓</i><i>✓</i><i>✓</i></span>
+      </span>
+    </span>
+  );
+  return (
+    <span className={`mock mock-book ${big ? 'big' : ''}`} aria-hidden="true">
+      <span className="book" style={{ background: a.book, color: a.ink }}>
+        <small>{p.category.toUpperCase()}</small><strong>{short}</strong><em>PDF · Instant download</em>
+      </span>
+    </span>
+  );
+}
+
+const CAT_DOTS: Record<string, string> = { All: '#171410', Beauty: '#e75480', Style: '#5b4bc4', Wellness: '#2fbf71', Business: '#128c4a', 'AI Tools': '#ff8a00', eBooks: '#3b6fd4', Templates: '#ef6c00', Services: '#c2185b' };
 
 function coverColor(p: Product) {
   if (p.color) return p.color;
@@ -56,7 +130,7 @@ export default function ShopClient({ initialProducts, selarStoreUrl }: { initial
   const [sort, setSort] = useState('popular');
   const [cart, setCart] = useState<Product[]>([]);
   const [detail, setDetail] = useState<Product | null>(null);
-  const [reader, setReader] = useState<{ title: string; body: string } | null>(null);
+  const [reader, setReader] = useState<{ title: string; body: string; steps?: string[] } | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [notice, setNotice] = useState('');
@@ -122,6 +196,11 @@ export default function ShopClient({ initialProducts, selarStoreUrl }: { initial
       <div className="app-shell">
         <header className="topbar">
           <a className="logo" href="/"><span className="logo-mark">V</span> Votnet Shop</a>
+          <nav className="topnav" aria-label="Main">
+            <button className={tab === 'shop' ? 'on' : ''} onClick={() => setTab('shop')}>Shop</button>
+            <button className={tab === 'tutorials' ? 'on' : ''} onClick={() => setTab('tutorials')}>Tutorials</button>
+            <button className={tab === 'blog' ? 'on' : ''} onClick={() => setTab('blog')}>Blog</button>
+          </nav>
           <div className="top-actions">
             <button aria-label="Toggle dark mode" className="icon-btn" onClick={() => setDark(d => !d)}>{dark ? I.sun : I.moon}</button>
             <button aria-label="Open cart" className="icon-btn" onClick={() => setCartOpen(true)}>{I.cart}{cart.length > 0 && <span className="cart-count">{cart.length}</span>}</button>
@@ -131,13 +210,21 @@ export default function ShopClient({ initialProducts, selarStoreUrl }: { initial
         <main className="wrap">
           {tab === 'shop' && (<>
             <section className="hero">
-              <h1>Planners and guides for a <mark>glowing, organized</mark> life.</h1>
-              <p>Beauty routines, style guides and lifestyle planners. Pick one, pay, and start using it on your phone today.</p>
-              <div className="chips">
-                <span>{I.bolt} Instant download</span>
-                <span>{I.check} One-time price</span>
-                <span>{I.doc} Print or read on a phone</span>
+              <div className="hero-copy">
+                <h1>Planners and guides for a <mark>glowing, organized</mark> life.</h1>
+                <p>Beauty routines, style guides and lifestyle planners. Pick one, pay, and start using it on your phone today.</p>
+                <div className="chips">
+                  <span>{I.bolt} Instant download</span>
+                  <span>{I.check} One-time price</span>
+                  <span>{I.doc} Print or read on a phone</span>
+                </div>
               </div>
+              {bundle && (
+                <button className="hero-visual" style={{ background: resolveArt(bundle).cover }} onClick={() => setDetail(bundle)} aria-label={bundle.title}>
+                  <CoverArt p={bundle} big />
+                  <span className="hero-visual-tag">{bundle.title} · {money(bundle.price, bundle.currency)}</span>
+                </button>
+              )}
             </section>
 
             {bundle && (
@@ -156,7 +243,7 @@ export default function ShopClient({ initialProducts, selarStoreUrl }: { initial
             )}
 
             <div className="pills" role="tablist" aria-label="Categories">
-              {cats.map(c => <button key={c} role="tab" aria-selected={cat === c} className={cat === c ? 'pill on' : 'pill'} onClick={() => setCat(c)}>{c}</button>)}
+              {cats.map(c => <button key={c} role="tab" aria-selected={cat === c} className={cat === c ? 'pill on' : 'pill'} onClick={() => setCat(c)}><i className="cat-dot" style={{ background: CAT_DOTS[c] || '#ffb703' }} />{c}</button>)}
             </div>
             <div className="search-row">
               <label className="search-box">
@@ -178,8 +265,8 @@ export default function ShopClient({ initialProducts, selarStoreUrl }: { initial
               <section className="grid">
                 {products.map(p => (
                   <article className="card" key={p.id}>
-                    <button className="cover" style={{ background: coverColor(p) }} onClick={() => setDetail(p)} aria-label={p.title}>
-                      {p.image_url ? <img src={p.image_url} alt={p.title} /> : (<span className="cover-inner"><small>{p.category.toUpperCase()}</small><strong>{p.title}</strong><em>PDF · Instant download</em></span>)}
+                    <button className="cover" style={{ background: resolveArt(p).cover }} onClick={() => setDetail(p)} aria-label={p.title}>
+                      <CoverArt p={p} />
                       {p.badge && <span className="badge">{p.badge}</span>}
                     </button>
                     {p.rating != null && <p className="rating">{I.star} {p.rating.toFixed(1)} {p.reviews != null && <span>({p.reviews})</span>}</p>}
@@ -198,8 +285,8 @@ export default function ShopClient({ initialProducts, selarStoreUrl }: { initial
             <section><h1 className="section-title">Tutorials</h1><p className="section-sub">Get the most from every download.</p><div className="list">
               {TUTORIALS.map((t, i) => (
                 <article className="list-card" key={t.title}>
-                  <span className="list-tile" style={{ background: ['#ffd6e0', '#d9d4ff', '#c8f2d4', '#ffe3a3'][i % 4] }}>{I.play}</span>
-                  <div className="list-copy"><h3>{t.title}</h3><p>{t.body.slice(0, 90)}…</p></div>
+                  <span className="list-tile" style={{ background: ['#ffd6e0', '#d9d4ff', '#c8f2d4', '#ffe3a3', '#c3d4ff', '#ffc7d9'][i % 6] }}>{I.play}</span>
+                  <div className="list-copy"><h3>{t.title}</h3><p>{t.body}</p><small className="list-meta">{(t as any).mins}</small></div>
                   <button className="btn black small" onClick={() => setReader(t)}>Read</button>
                 </article>
               ))}
@@ -210,7 +297,7 @@ export default function ShopClient({ initialProducts, selarStoreUrl }: { initial
               {POSTS.map((t, i) => (
                 <article className="list-card" key={t.title}>
                   <span className="list-tile" style={{ background: ['#ffe3a3', '#c3d4ff', '#ffc7d9'][i % 3] }}>{I.doc}</span>
-                  <div className="list-copy"><h3>{t.title}</h3><p>{t.body.slice(0, 90)}…</p></div>
+                  <div className="list-copy"><h3>{t.title}</h3><p>{t.body}</p><small className="list-meta">{(t as any).mins}</small></div>
                   <button className="btn black small" onClick={() => setReader(t)}>Read</button>
                 </article>
               ))}
@@ -239,7 +326,7 @@ export default function ShopClient({ initialProducts, selarStoreUrl }: { initial
             {cart.length === 0 ? <p className="empty-cart">Your cart is empty.<br />Tap + on any guide to add it.</p> : (<>
               {cart.map(p => (
                 <div className="cart-item" key={p.id}>
-                  <span className="cart-thumb" style={{ background: coverColor(p) }}>{p.image_url ? <img src={p.image_url} alt="" /> : <strong>{p.title.slice(0, 1)}</strong>}</span>
+                  <span className="cart-thumb" style={{ background: resolveArt(p).cover }}>{p.image_url ? <img src={p.image_url} alt="" /> : <strong>{p.title.slice(0, 1)}</strong>}</span>
                   <span className="cart-name">{p.title}<small>{p.category} · PDF</small></span>
                   <strong>{money(p.price, p.currency)}</strong>
                   <button aria-label={`Remove ${p.title}`} onClick={() => setCart(c => c.filter(x => x.id !== p.id))}>{I.x}</button>
@@ -261,7 +348,7 @@ export default function ShopClient({ initialProducts, selarStoreUrl }: { initial
             <p>Continue to the Selar store, add these items to your Selar cart, and pay once — Selar delivers everything automatically.</p>
             {cart.map(p => (
               <div className="cart-item" key={p.id}>
-                <span className="cart-thumb" style={{ background: coverColor(p) }}>{p.image_url ? <img src={p.image_url} alt="" /> : <strong>{p.title.slice(0, 1)}</strong>}</span>
+                <span className="cart-thumb" style={{ background: resolveArt(p).cover }}>{p.image_url ? <img src={p.image_url} alt="" /> : <strong>{p.title.slice(0, 1)}</strong>}</span>
                 <span className="cart-name">{p.title}</span>
                 <strong>{money(p.price, p.currency)}</strong>
                 {p.selar_url
@@ -281,8 +368,8 @@ export default function ShopClient({ initialProducts, selarStoreUrl }: { initial
         <div className="overlay" onClick={() => setDetail(null)}>
           <aside className="modal" onClick={e => e.stopPropagation()}>
             <div className="drawer-head"><h2>{detail.title}</h2><button className="icon-btn" aria-label="Close" onClick={() => setDetail(null)}>{I.x}</button></div>
-            <div className="cover big" style={{ background: coverColor(detail) }}>
-              {detail.image_url ? <img src={detail.image_url} alt={detail.title} /> : <span className="cover-inner"><small>{detail.category.toUpperCase()}</small><strong>{detail.title}</strong><em>PDF · Instant download</em></span>}
+            <div className="cover big" style={{ background: resolveArt(detail).cover }}>
+              <CoverArt p={detail} big />
               {detail.badge && <span className="badge">{detail.badge}</span>}
             </div>
             <div className="chips detail-chips"><span>{I.bolt} Instant download</span><span>{I.check} One-time price</span></div>
@@ -303,7 +390,7 @@ export default function ShopClient({ initialProducts, selarStoreUrl }: { initial
         <div className="overlay" onClick={() => setReader(null)}>
           <aside className="modal" onClick={e => e.stopPropagation()}>
             <div className="drawer-head"><h2>{reader.title}</h2><button className="icon-btn" aria-label="Close" onClick={() => setReader(null)}>{I.x}</button></div>
-            <p className="reader-body">{reader.body}</p>
+            <p className="reader-body">{reader.body}</p>{reader.steps && <ol className="reader-steps">{reader.steps.map((st, i) => <li key={i}><span>{i + 1}</span>{st}</li>)}</ol>}
           </aside>
         </div>
       )}

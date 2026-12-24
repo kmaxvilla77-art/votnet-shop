@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isAdmin } from '@/lib/auth';
-import { CONNECT_ERROR, getSupabase, normalizeProduct } from '@/lib/supabase';
-import { SEED_PRODUCTS } from '@/lib/seed';
+import { CONNECT_ERROR, connectionStatus, getSupabase, normalizeProduct } from '@/lib/supabase';
 export const dynamic = 'force-dynamic';
 
 function clean(body: any) {
@@ -20,16 +19,23 @@ function clean(body: any) {
     selar_url: body.selar_url ? String(body.selar_url).trim() : '',
     visible: body.visible !== false,
     sort_order: Number(body.sort_order || 0),
+    color: body.color ? String(body.color) : null,
+    cover: body.cover ? String(body.cover) : (body.color ? String(body.color) : null),
+    book: body.book ? String(body.book) : null,
+    ink: body.ink ? String(body.ink) : null,
+    art: ['book','phone','stack','checklist'].includes(body.art) ? body.art : 'book',
   };
 }
 
 export async function GET() {
   if (!(await isAdmin())) return NextResponse.json({ error: 'Not signed in.' }, { status: 401 });
+  const connection = await connectionStatus();
   const sb = getSupabase();
-  if (!sb) return NextResponse.json({ products: SEED_PRODUCTS, configured: false });
+  // Never pass seed products off as real rows: admin shows the true DB state.
+  if (!sb) return NextResponse.json({ products: [], configured: false, connected: false, connection, error: connection.error });
   const { data, error } = await sb.from('products').select('*').order('sort_order').order('created_at');
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ products: (data || []).map(normalizeProduct), configured: true });
+  if (error) return NextResponse.json({ products: [], configured: true, connected: false, connection, error: error.message });
+  return NextResponse.json({ products: (data || []).map(normalizeProduct), configured: true, connected: true, connection });
 }
 
 export async function POST(req: NextRequest) {
@@ -39,7 +45,12 @@ export async function POST(req: NextRequest) {
   const row = clean(await req.json().catch(() => ({})));
   if (!row.title) return NextResponse.json({ error: 'Title is required.' }, { status: 400 });
   if (row.selar_url && !/^https?:\/\//.test(row.selar_url)) return NextResponse.json({ error: 'Selar link must start with https://' }, { status: 400 });
-  const { data, error } = await sb.from('products').insert(row).select().single();
+  let { data, error } = await sb.from('products').insert(row).select().single();
+  if (error && /cover|book|ink|art|column/i.test(error.message)) {
+    // Production DB may predate the cover-art columns — save without them.
+    const { cover, book, ink, art, ...rest } = row as any;
+    ({ data, error } = await sb.from('products').insert(rest).select().single());
+  }
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ product: normalizeProduct(data) });
 }

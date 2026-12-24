@@ -49,6 +49,12 @@ create index if not exists products_visible_sort_idx on public.products (visible
 create index if not exists sales_sale_date_idx on public.sales (sale_date desc);
 create index if not exists checkout_clicks_created_idx on public.checkout_clicks (created_at desc);
 
+-- Cover-art fields for the CSS product mockups (safe on existing databases).
+alter table public.products add column if not exists cover text;
+alter table public.products add column if not exists book text;
+alter table public.products add column if not exists ink text;
+alter table public.products add column if not exists art text;
+
 -- Row Level Security ON with no public policies:
 -- the website reads/writes only from the server using the service_role key (which bypasses RLS),
 -- so browsers/anon keys cannot read or change your data directly.

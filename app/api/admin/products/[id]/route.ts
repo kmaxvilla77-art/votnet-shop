@@ -4,7 +4,7 @@ import { CONNECT_ERROR, getSupabase, normalizeProduct } from '@/lib/supabase';
 
 function clean(body: any) {
   const out: any = {};
-  const fields = ['title','description','category','badge','image_url','selar_url'];
+  const fields = ['title','description','category','badge','image_url','selar_url','color','cover','book','ink','art'];
   for (const f of fields) if (f in body) out[f] = body[f] === '' && f !== 'selar_url' && f !== 'title' ? null : String(body[f] ?? '');
   if ('whats_inside' in body) out.whats_inside = Array.isArray(body.whats_inside) ? body.whats_inside.map(String).filter(Boolean) : [];
   if ('price' in body) out.price = Number(body.price || 0);
@@ -24,7 +24,11 @@ export async function PUT(req: NextRequest, ctx: { params: Promise<{ id: string 
   const { id } = await ctx.params;
   const row = clean(await req.json().catch(() => ({})));
   if (row.selar_url && !/^https?:\/\//.test(row.selar_url)) return NextResponse.json({ error: 'Selar link must start with https://' }, { status: 400 });
-  const { data, error } = await sb.from('products').update(row).eq('id', id).select().single();
+  let { data, error } = await sb.from('products').update(row).eq('id', id).select().single();
+  if (error && /cover|book|ink|art|column/i.test(error.message)) {
+    const { cover, book, ink, art, ...rest } = row;
+    ({ data, error } = await sb.from('products').update(rest).eq('id', id).select().single());
+  }
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ product: normalizeProduct(data) });
 }
