@@ -178,7 +178,7 @@ export default function ShopClient({ initialProducts, selarStoreUrl }: { initial
     if (cart.length === 1) {
       const p = cart[0];
       if (p.selar_url) { window.open(selarCheckoutUrl(p.selar_url), '_blank', 'noopener'); return; }
-      setNotice('Selar checkout is being connected. Once the owner adds this product\'s Selar link in the admin panel, this button takes you to secure Selar payment and your PDF is delivered automatically.');
+      setNotice('Selar checkout is being connected. This product will be available for secure Selar payment and instant PDF delivery very soon.');
       return;
     }
     setCheckoutOpen(true);
@@ -186,7 +186,7 @@ export default function ShopClient({ initialProducts, selarStoreUrl }: { initial
   function buyNow(p: Product) {
     recordClicks([p]);
     if (p.selar_url) window.open(selarCheckoutUrl(p.selar_url), '_blank', 'noopener');
-    else setNotice('Selar checkout is being connected. Once the owner adds this product\'s Selar link in the admin panel, this button takes you to secure Selar payment and your PDF is delivered automatically.');
+    else setNotice('Selar checkout is being connected. This product will be available for secure Selar payment and instant PDF delivery very soon.');
   }
   const continueUrl = selarStoreUrl || cart.find(p => p.selar_url)?.selar_url || '';
   const inCart = (p: Product) => cart.some(x => x.id === p.id);
@@ -307,7 +307,6 @@ export default function ShopClient({ initialProducts, selarStoreUrl }: { initial
           <footer className="footer">
             <strong><span className="logo-mark small-mark">V</span> Votnet Shop</strong>
             <p>Secure payment &amp; instant PDF delivery via Selar.</p>
-            <p><a href="/admin">Admin</a></p>
             <p>© {new Date().getFullYear()} Votnet Shop</p>
           </footer>
         </main>
