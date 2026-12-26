@@ -4,6 +4,9 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'Votnet Shop — Planners and guides for a glowing, organized life',
   description: 'Beauty routines, style guides, lifestyle planners and AI tools. Instant PDF delivery via Selar.',
+  manifest: '/manifest.webmanifest',
+  themeColor: '#141312',
+  appleWebApp: { capable: true, title: 'Votnet Shop', statusBarStyle: 'default' },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
